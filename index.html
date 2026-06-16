@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1학년 3반, 우리의 여름 기록 🌤️</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Gamja Flower (handwriting vibe) & Gowun Dodum (clean reading font) -->
+  <link href="https://fonts.googleapis.com/css2?family=Gamja+Flower&family=Gowun+Dodum:wght@400;700&display=swap" rel="stylesheet">
+  <!-- React and Babel for single-file rendering -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Custom Styles for animations & typography -->
+  <style>
+    body {
+      font-family: 'Gamja Flower', 'Gowun Dodum', sans-serif;
+      background-color: #f0fdfa; /* Fresh summer mint-white */
+      overflow-x: hidden;
+    }
+    
+    .font-handwriting {
+      font-family: 'Gamja Flower', cursive;
+    }
+    
+    .font-body {
+      font-family: 'Gowun Dodum', sans-serif;
+    }
+
+    /* Summer Floating Animations */
+    @keyframes floatCloud {
+      0% { transform: translateX(-10%) translateY(0px); }
+      50% { transform: translateX(10%) translateY(-10px); }
+      100% { transform: translateX(-10%) translateY(0px); }
+    }
+    
+    @keyframes swayLeaf {
+      0% { transform: rotate(0deg) translateY(0px); }
+      50% { transform: rotate(6deg) translateY(5px); }
+      100% { transform: rotate(0deg) translateY(0px); }
+    }
+
+    @keyframes pulseSun {
+      0% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 0.9; }
+    }
+
+    .animated-cloud {
+      animation: floatCloud 12s ease-in-out infinite;
+    }
+
+    .animated-leaf {
+      animation: swayLeaf 6s ease-in-out infinite;
+    }
+
+    .animated-sun {
+      animation: pulseSun 4s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar for cute aesthetic */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e0f2fe;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #38bdf8;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #0284c7;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col justify-between selection:bg-sky-200">
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, query, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const defaultAppId = 'grade1-class3-summer-memories';
+    const appId = typeof __app_id !== 'undefined' ? __app_id : defaultAppId;
+    
+    let firebaseConfig = null;
+    if (typeof __firebase_config !== 'undefined') {
+      try {
+        firebaseConfig = JSON.parse(__firebase_config);
+      } catch (e) {
+        console.error("Firebase config parse error", e);
+      }
+    }
+
+    window.FB_BRIDGE = {
+      appId,
+      firebaseConfig,
+      initializeApp,
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      onAuthStateChanged,
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      collection,
+      query,
+      addDoc,
+      getDocs
+    };
+  </script>
+
+  <!-- Main React App Mounting Container -->
+  <div id="root" class="flex-grow flex flex-col justify-between"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useMemo } = React;
+
+    // 💡 여기에 가이드 4단계에서 복사한 구글 앱스 스크립트 웹앱 URL을 붙여넣으세요!
+    // 예: 'https://script.google.com/macros/s/XXXXX/exec'
+    const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbw0mWZ698sNGcNVdXdN9nemCv6StLaF32iIkWuNuxpSmdGIsV8lYl6ESb6wWyONAcS_/exec'; 
+
+    function CharacterIllustrator({ index, emoji }) {
+      const colors = [
+        { bg: 'bg-sky-100', border: 'border-sky-300', accent: '#0ea5e9' },
+        { bg: 'bg-emerald-100', border: 'border-emerald-300', accent: '#10b981' },
+        { bg: 'bg-amber-100', border: 'border-amber-300', accent: '#f59e0b' },
+        { bg: 'bg-pink-100', border: 'border-pink-300', accent: '#ec4899' },
+        { bg: 'bg-indigo-100', border: 'border-indigo-300', accent: '#6366f1' },
+      ];
+      const color = colors[index % colors.length];
+
+      return (
+        <div className={`w-32 h-32 md:w-40 md:h-40 rounded-full ${color.bg} border-4 ${color.border} flex flex-col items-center justify-center relative shadow-lg transform hover:rotate-3 transition duration-300`}>
+          <span className="absolute -top-1 -right-1 text-2xl animate-bounce">✨</span>
+          <span className="absolute -bottom-1 -left-1 text-2xl animate-pulse">🌱</span>
+          
+          <div className="text-5xl md:text-6xl filter drop-shadow-md select-none">
+            {emoji}
+          </div>
+
+          <div className="absolute bottom-2 bg-white/90 px-3 py-0.5 rounded-full border border-slate-200 shadow-sm text-xs md:text-sm font-bold text-slate-700 font-body flex items-center gap-1">
+            <span>참여중</span>
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+          </div>
+        </div>
+      );
+    }
+
+    function App() {
+      const [appId, setAppId] = useState('grade1-class3-summer-memories');
+      const [db, setDb] = useState(null);
+      const [auth, setAuth] = useState(null);
+      const [user, setUser] = useState(null);
+      const [currentStep, setCurrentStep] = useState('intro'); // intro, survey, complete, teacher
+      
+      const [studentId, setStudentId] = useState(''); 
+      const [studentName, setStudentName] = useState(''); 
+      
+      const [currentQIndex, setCurrentQIndex] = useState(0);
+      const [responses, setResponses] = useState({});
+      const [isSubmitting, setIsSubmitting] = useState(false);
+      const [message, setMessage] = useState('');
+      const [showBackConfirm, setShowBackConfirm] = useState(false);
+
+      const [teacherPassword, setTeacherPassword] = useState('');
+      const [passwordError, setPasswordError] = useState('');
+      const [allResponses, setAllResponses] = useState([]);
+      const [selectedTeacherQ, setSelectedTeacherQ] = useState(0);
+      const [teacherSortOrder, setTeacherSortOrder] = useState('submit'); // 'submit' or 'random'
+      const [randomSeed, setRandomSeed] = useState(0);
+
+      useEffect(() => {
+        const checkBridge = setInterval(() => {
+          if (window.FB_BRIDGE) {
+            clearInterval(checkBridge);
+            const b = window.FB_BRIDGE;
+            setAppId(b.appId);
+            
+            if (b.firebaseConfig) {
+              try {
+                const app = b.initializeApp(b.firebaseConfig);
+                const firestore = b.getFirestore(app);
+                const authInstance = b.getAuth(app);
+                setDb(firestore);
+                setAuth(authInstance);
+
+                const token = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+                if (token) {
+                  b.signInWithCustomToken(authInstance, token)
+                    .then((userCredential) => {
+                      setUser(userCredential.user);
+                    })
+                    .catch((err) => {
+                      b.signInAnonymously(authInstance).then(cred => setUser(cred.user));
+                    });
+                } else {
+                  b.signInAnonymously(authInstance)
+                    .then((userCredential) => {
+                      setUser(userCredential.user);
+                    })
+                    .catch(err => console.error("Anonymous authentication error", err));
+                }
+              } catch (e) {
+                console.error("Firebase init failed, switching to local safety mode", e);
+              }
+            }
+          }
+        }, 100);
+
+        return () => clearInterval(checkBridge);
+      }, []);
+
+      useEffect(() => {
+        if (!db || !user) return;
+        const b = window.FB_BRIDGE;
+        const publicCollection = b.collection(db, 'artifacts', appId, 'public', 'data', 'responses');
+        
+        const unsubscribe = b.onSnapshot(publicCollection, (snapshot) => {
+          const list = [];
+          snapshot.forEach((doc) => {
+            list.push({ id: doc.id, ...doc.data() });
+          });
+          setAllResponses(list);
+        }, (error) => {
+          console.error("Firestore loading error:", error);
+        });
+
+        return () => unsubscribe();
+      }, [db, user, appId]);
+
+      const questions = useMemo(() => [
+        {
+          id: 1,
+          title: "입학 첫날의 나에게 한 마디 한다면?",
+          desc: "그때의 설렘과 떨림을 생각하며, 나에게 힘이 되는 메시지를 적어주세요.",
+          emoji: "💌",
+          examples: ["'너무 불안해하지 마! 3반 친구들 다 진짜 착하고 재밌어!'", "'긴장 풀고 급식 많이 맛있으니까 기대하렴!'"]
+        },
+        {
+          id: 2,
+          title: "올해 내가 가장 성장했다고 느끼는 부분은?",
+          desc: "성적, 마음가짐, 친구 관계, 전공 실력 등 내가 느낀 성장을 자랑해주세요.",
+          emoji: "🌱",
+          examples: ["'중학교 때보다 숙제 안 밀리고 스스로 계획 세워서 하는 습관이 생겼어!'", "'컴퓨터 타자수가 100타에서 300타로 늘었어!'"]
+        },
+        {
+          id: 3,
+          title: "고등학교 와서 새롭게 얻은 능력이 있다면?",
+          desc: "새로운 기술이나 전공 능력, 혹은 아주 사소한 생존 기술도 좋아요!",
+          emoji: "✌️",
+          examples: ["'타자 속도가 엄청 빨라졌고 한글 작업하는 방법을 알게됨!'", "'4교시 끝나는 종소리를 0.1초 만에 감지하고 급식실로 출발하는 순발력!'"]
+        },
+        {
+          id: 4,
+          title: "올해 가장 힘들었던 순간은?",
+          desc: "우리를 힘들게 했던 순간을 솔직하게 털어놓아 보아요.",
+          emoji: "😵‍💫",
+          examples: ["'수행평가를 준비하는데 머리가 터질 뻔 했을 때!'", "'친한 친구들과 다툼이 있어서 마음이 너무 힘들었어ㅠㅠ'"]
+        },
+        {
+          id: 5,
+          title: "그 힘든 순간을 버티게 해준 것은?",
+          desc: "나를 버틸 수 있게 꼭 안아준 친구, 간식, 음악, 혹은 취미 활동은 무엇이었나요?",
+          emoji: "🍪",
+          examples: ["'편의점에서 사온 초코우유랑 쉬는 시간 짝꿍의 얼토당토않은 개그 ㅋㅋㅋ'", "'힘들 때마다 이어폰 끼고 들었던 최애 아이돌의 플레이리스트!'"]
+        },
+        {
+          id: 6,
+          title: "친구를 사귈 때 나만의 꿀팁이 있다면?",
+          desc: "우리 반 혹은 후배들에게 추천하는 인간관계 대작전 비법!",
+          emoji: "👋",
+          examples: ["'마이쭈나 하리보 젤리를 슬쩍 내밀며 무심하게 먹을래? 건네기!'", "'먼저 아이패드나 교과서 빌려달라면서 가볍게 대화 시작하기.'"]
+        },
+        {
+          id: 7,
+          title: "친구에게 가장 듣고 싶은 말은?",
+          desc: "들으면 마음이 사르르 녹아내리는 위로의 한 마디.",
+          emoji: "👂",
+          examples: ["'너랑 같이 조별과제 하면 진짜 든든하고 재밌어!'", "'항상 내 얘기 잘 들어줘서 고마워. 너 진짜 좋은 친구야.'"]
+        },
+        {
+          id: 8,
+          title: "친구에게 가장 해주고 싶은 말은?",
+          desc: "매일 보지만 쑥스러워 말하지 못했던 진심을 담아보아요.",
+          emoji: "💬",
+          examples: ["'얘들아, 우리 여름방학 끝나고 2학기 때도 더 미친 듯이 놀자!'", "'힘든 일 있으면 눈치 보지 말고 언제든 나한테 고민 카톡해라잉!'"]
+        },
+        {
+          id: 9,
+          title: "우리 반 친구들에게 꼭 알려주고 싶은 인생 꿀팁 하나",
+          desc: "알아두면 무조건 쓸모 있는 고교 생활 실전 전략!",
+          emoji: "💡",
+          examples: ["'수행평가는 당일 새벽 말고 최소 하루 전에는 초안을 짜두자...'", "'자판기 음료수 뽑을 때 구석을 툭 치면 돈이 거슬러 나올 리가 없으니 그냥 뽑자!'"]
+        },
+        {
+          id: 10,
+          title: "친구관계에서 이것만은 하지 말자! 한 가지",
+          desc: "우리의 단단한 우정을 깨지 않기 위해 지켜야 할 최소한의 에티켓.",
+          emoji: "✋",
+          examples: ["'장난인 척하면서 친구 단점이나 아픈 부분 콕 찝어 말하지 않기.'", "'말 옮기거나 뒤에서 귓속말 속닥속닥하는 건 금지!'"]
+        },
+        {
+          id: 11,
+          title: "1학년 3반을 음식으로 표현한다면?",
+          desc: "맛있고 독특한 우리 반의 고유한 조합은 어떤 맛일까요?",
+          emoji: "🍽️",
+          examples: ["'마라탕! 맵고 자극적이지만 온갖 다양한 재료가 섞여서 환상의 맛을 냄.'", "'비빔밥! 개성 강한 채소들이 모여서 참기름 한 방울로 완전 완벽해짐!'"]
+        },
+        {
+          id: 12,
+          title: "1학년 3반을 이모지 3개로 표현한다면?",
+          desc: "직관적이고 위트 있는 그림 문자 세 개를 추천해주세요.",
+          emoji: "😂🔥💙",
+          examples: ["'😂 (웃느라 침 흘림) ⚡ (에너지 폭발) 🏄‍♂️ (여름 바다처럼 시원함)'", "'🍕 (급식 진심) 💻 (코딩에 불탐) 🙏 (부디 유급만은 피하자는 기도)'"]
+        },
+        {
+          id: 13,
+          title: "1학기 가장 기억에 남는 순간은?",
+          desc: "추억 앨범의 베스트 컷 한 장을 골라 글자로 묘사해 보아요.",
+          emoji: "📷",
+          examples: ["'체육대회 때 전원 단체 떼창 응원하던 그 순간!'", "'직업 체험가서 같이 먹은 국밥 한그릇? 두그릇?ㅎㅎ'"]
+        },
+        {
+          id: 14,
+          title: "“이건 우리 반만 가능하다” 싶은 것은?",
+          desc: "3반만의 남다른 개성, 넘버원 특징을 소개해 주세요.",
+          emoji: "🏆",
+          examples: ["'선생님 들어오시기 직전까지 교실에서 노래 켜고 노래방 개장하기!'", "'수행평가 시즌만 되면 다 같이 정보를 공유하면서 함께 공부하기.'"]
+        },
+        {
+          id: 15,
+          title: "우리 반 친구들에게 몰래 주고 싶은 상을 만든다면?",
+          desc: "공식 상장엔 없지만 꼭 칭찬해주고 싶은 친구의 숨겨진 공로!",
+          emoji: "🏅",
+          examples: ["'인간 네비게이터상: 매 교시 이동 수업 때마다 길 잃는 애들 챙겨준 친구에게!'", "'무한 리액션상: 썰렁한 유머에도 우렁차게 웃어줘서 자존감 지켜준 친구에게!'"]
+        },
+        {
+          id: 16,
+          title: "특성화고에 와서 가장 놀랐던 점은?",
+          desc: "인문계 중학교 때와는 확실히 다른 색다른 점들을 공유해주세요.",
+          emoji: "😮",
+          examples: ["'학교 시설이 너무 좋아서 눈 돌아감!'", "'다양한 전공 과목이 있다는 것!'"]
+        },
+        {
+          id: 17,
+          title: "전공 수업을 처음 들었을 때의 심정은?",
+          desc: "첫 만남의 멘붕 혹은 설렘을 표현해주세요.",
+          emoji: "💻",
+          examples: ["'다양한 기능이 어디에 숨어 있는 거지?'", "'드디어 내가 하고 싶은 과목을 들을 수 있어서 심장이 뛰어!'"]
+        },
+        {
+          id: 18,
+          title: "후배들에게 해주고 싶은 조언 한 마디",
+          desc: "내년에 들어올 파릇파릇한 후배들을 위한 진짜 선배의 인생 충고.",
+          emoji: "🗣️",
+          examples: ["'1학기 전공 진도 나갈 때 안 놀고 꽉 잡아야 2학기 때 안 웁니다...'", "'학교 동아리는 무조건 코딩 실습 많이 하는 곳으로 들어가렴!'"]
+        },
+        {
+          id: 19,
+          title: "올해 내가 가장 잘한 선택은?",
+          desc: "신의 한 수였던 나의 멋진 초이스!",
+          emoji: "✅",
+          examples: ["'첫날 등굣길에 어색함을 뚫고 옆자리 친구한테 사탕 주며 말 걸었던 것!'", "'자격증을 열심히 준비해서 합격한 일.'"]
+        },
+        {
+          id: 20,
+          title: "담임선생님 첫인상은?",
+          desc: "3월 처음 만났던 교단 위 담임 선생님의 아우라!",
+          emoji: "🏫",
+          examples: ["'엄청 차갑고 딱딱한 규칙 괴물(?)이실 줄 알고 떨었는데 완전 반전!'", "'포스가 넘치셔서 기가 팍 죽었지만 웃으실 때 눈이 선하셔서 안심했음!'"]
+        },
+        {
+          id: 21,
+          title: "지금의 담임선생님을 한 단어로 표현한다면?",
+          desc: "선생님을 향한 우리들의 무한한 애정과 표현!",
+          emoji: "🪧",
+          examples: ["'츤데레 삼촌/이모 - 겉으론 잔소리하지만 뒤에선 아이스크림 챙겨줌!'", "'3반의 캡틴 아메리카 - 교무실 바람 앞에서도 언제나 우리 편 들어주시는 든든함!'"]
+        },
+        {
+          id: 22,
+          title: "담임선생님이 가장 많이 한 말은?",
+          desc: "귓가에 맴도는 선생님의 베스트 단골 잔소리!",
+          emoji: "💬",
+          examples: ["'얘들아, 조용히 좀 하고 급식 질서! 3반 품격 지키자~'", "'주번 누구니? 교실 뒤 청소기 한번만 돌리자 얼른!'"]
+        },
+        {
+          id: 23,
+          title: "담임선생님께 익명으로 하고 싶은 말",
+          desc: "평소엔 민망해서 전하지 못한 진심 어린 속마음의 편지.",
+          emoji: "🤫",
+          examples: ["'선생님 가끔 저희 때문에 한숨 쉬실 때 죄송했어요 ㅠㅠ 사랑해요!'", "'새벽에 질문 카톡 남겨도 친절하게 답해주셔서 늘 힘이 됩니다!'"]
+        },
+        {
+          id: 24,
+          title: "담임선생님께서 이렇게 해주셨으면 좋겠어요",
+          desc: "2학기 때 바라는 소박하고 위트 넘치는 소원 상자.",
+          emoji: "🌟",
+          examples: ["'수업시간이나 학급 활동에 열심히 참여한 학생에게 자리 뽑을 때 자리 우선권이나 자리 교환권이 있었으면 좋겠어요!'", "'자습 시간 조금만 더 많이 확보해주시면 수행평가 마스터하겠습니다!'"]
+        },
+        {
+          id: 25,
+          title: "담임선생님께 감사한 일이나 고마운 일이 있다면?",
+          desc: "가슴 속에 남은 고마움의 하이라이트.",
+          emoji: "💐",
+          examples: ["'학기 초에 학교 적응 힘들 때 점심 상담하면서 제 고민 묵묵히 들어주신 점!'", "'수행 폭탄 맞아서 멘붕 왔을 때 힘내라고 사탕 쥐어주셨던 소소한 감동.'"]
+        },
+        {
+          id: 26,
+          title: "2학기 때 꼭 이루고 싶은 목표",
+          desc: "다가올 2학기를 더욱 보람차게 보낼 나의 결심!",
+          emoji: "🚩",
+          examples: ["'전공 과목 평균 90점 돌파하고 자격증 필기 합격하기!'", "'지각 안하고 건강하게 학교생활 하기!'"]
+        },
+        {
+          id: 27,
+          title: "1학기 동안 가장 고마웠던 사람",
+          desc: "내 학교생활의 구세주, 빛과 소금 같은 친구는?",
+          emoji: "💙",
+          examples: ["'00아, 수행평가 방법 모를 때 옆에서 기초부터 다 알려줘서 고마웠어!'", "'00아, 매일 아침 버스 같이 타고 수다 떨면서 등교 활력소가 되어줘서 고마웠어!'"]
+        },
+        {
+          id: 28,
+          title: "2026년 1학년 3반에게 남기고 싶은 한 줄",
+          desc: "역사에 남을 우리 반 추억 방명록에 남길 단 한 줄의 멋진 격언.",
+          emoji: "✏️",
+          examples: ["'2026년 여름, 3반이라서 매 순간 찬란하게 푸르렀다!'", "'학년이 바뀌고 졸업을 해도 우리 3반 패밀리는 영원히 가는 거야!'"]
+        },
+        {
+          id: 29,
+          title: "1학기 나의 만족도",
+          desc: "나의 1학기 학교 생활 만족도를 별점이나 글로 자유롭게 채점해보아요.",
+          emoji: "😱😟😐😊🤩",
+          examples: ["'⭐⭐⭐⭐⭐ 별이 다섯 개! 내 고교 인생 최고의 3반 멤버들 덕분!'", "'99.9점! 0.1점은 1학기 기말고사 점수가 쪼금 아쉬워서 뺌!'"]
+        },
+        {
+          id: 30,
+          title: "“선생님은 1학년 3반 담임이라 행복했습니다. 여러분은 어땠나요?”",
+          desc: "선생님의 감동 어린 물음에 우리 반의 뜨거운 하트로 보답해주세요.",
+          emoji: "😊",
+          examples: ["'선생님이 저희 담임이어서 1년 중 상반기가 우주에서 가장 행복했습니다!'", "'선생님 없는 3반은 팥 없는 붕어빵이에요! 평생 3반 할래요!'"]
+        },
+        {
+          id: 31,
+          title: "담임선생님께 별명을 지어준다면?",
+          desc: "선생님의 독보적인 매력을 한껏 돋보이게 하는 귀여운 별명 이름표!",
+          emoji: "🏷️",
+          examples: ["'3반의 인간 카라멜 - 겉보기엔 무심하지만 맛은 세상 스윗함!'", "'걸어다니는 수행 해결사 - 질문하면 즉시 사이다 해결책 내주심!'"]
+        },
+        {
+          id: 32,
+          title: "1학년 3반에서의 1학기를 한 문장으로 표현한다면?",
+          desc: "찬란했던 우리 반의 여름 방학 전 마지막 기록의 마침표.",
+          emoji: "🌤️",
+          examples: ["'소나기처럼 갑자기 찾아와 시원하고 강렬하게 물들인 우리들의 여름 동화!'", "'차가운 코딩 화면 속에서도 가장 뜨거운 우정을 꽃피운 기적 같은 1학기!'"]
+        }
+      ], []);
+
+      const handleAnswerChange = (text) => {
+        setMessage('');
+        setResponses(prev => ({
+          ...prev,
+          [questions[currentQIndex].id]: text
+        }));
+      };
+
+      const goPrev = () => {
+        setMessage('');
+        if (currentQIndex > 0) setCurrentQIndex(currentQIndex - 1);
+      };
+
+      const goNext = () => {
+        const currentAnswer = responses[questions[currentQIndex].id] || '';
+        if (!currentAnswer.trim()) {
+          setMessage("앗! 다음 질문으로 넘어가려면 이번 질문에 답변을 작성해 주세요 🥺");
+          return;
+        }
+        setMessage('');
+        if (currentQIndex < questions.length - 1) {
+          setCurrentQIndex(currentQIndex + 1);
+        }
+      };
+
+      const handleFinalSubmit = async () => {
+        if (!studentId.trim() || !studentName.trim()) {
+          setMessage("앗! 학번과 이름을 입력해주셔야 소중한 기록이 저장됩니다 🥺");
+          setCurrentStep('intro');
+          return;
+        }
+
+        const currentAnswer = responses[questions[currentQIndex].id] || '';
+        if (!currentAnswer.trim()) {
+          setMessage("앗! 마지막 질문에도 소중한 답변을 채워주셔야 제출할 수 있습니다 🥺");
+          return;
+        }
+
+        setIsSubmitting(true);
+        setMessage('');
+
+        const submissionData = {
+          timestamp: new Date().toLocaleString('ko-KR'),
+          studentId: studentId.trim(),
+          studentName: studentName.trim(),
+          responses: responses
+        };
+
+        try {
+          // 1. Google Sheets Integration (If configured)
+          if (GOOGLE_SHEET_URL) {
+            await fetch(GOOGLE_SHEET_URL, {
+              method: 'POST',
+              mode: 'no-cors', // Avoids CORS issues with Google Apps Script
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify(submissionData)
+            });
+            console.log("Sent data to Google Sheets!");
+          }
+
+          // 2. Firebase Integration fallback
+          if (db && user) {
+            const b = window.FB_BRIDGE;
+            const publicCollection = b.collection(db, 'artifacts', appId, 'public', 'data', 'responses');
+            await b.addDoc(publicCollection, submissionData);
+          } else {
+            const existing = JSON.parse(localStorage.getItem('summer_responses') || '[]');
+            existing.push(submissionData);
+            localStorage.setItem('summer_responses', JSON.stringify(existing));
+          }
+
+          setCurrentStep('complete');
+        } catch (e) {
+          console.error("Submission failed:", e);
+          setMessage("기록을 전송하는 중 문제가 발생했어요. 인터넷을 확인하고 다시 눌러주세요!");
+        } finally {
+          setIsSubmitting(false);
+        }
+      };
+
+      const handleTeacherUnlock = async () => {
+        if (teacherPassword !== '5412') {
+          setPasswordError("앗! 담임선생님만 들어올 수 있어요 😊");
+          setTimeout(() => setPasswordError(''), 3000);
+          return;
+        }
+
+        setPasswordError('');
+        setCurrentStep('teacher');
+
+        try {
+          const res = await fetch(GOOGLE_SHEET_URL + '?mode=read&t=' + Date.now(), {
+            method: 'GET',
+            cache: 'no-store'
+          });
+
+          const sheetData = await res.json();
+
+          const normalizedData = Array.isArray(sheetData) ? sheetData.map((item, idx) => ({
+            id: item.id || item.studentId || String(idx + 1),
+            timestamp: item.timestamp || item.제출시간 || item['제출시간'] || '',
+            studentId: item.studentId || item.학번 || item['학번'] || '',
+            studentName: item.studentName || item.이름 || item['이름'] || '',
+            responses: item.responses || {}
+          })) : [];
+
+          setAllResponses(normalizedData);
+          console.log("Loaded teacher data from Google Sheets:", normalizedData);
+        } catch (e) {
+          console.error("Google Sheets loading error:", e);
+          setAllResponses([]);
+          setPasswordError("구글시트 응답을 불러오지 못했어요. Apps Script의 doGet 배포를 확인해주세요.");
+          setTimeout(() => setPasswordError(''), 5000);
+        }
+      };
+
+      const toggleHideResponse = async (docId, qId) => {
+        if (!db) {
+          setAllResponses(prev => prev.map(item => {
+            if (item.id === docId || (item.studentId === docId)) {
+              const currentHidden = item.hiddenQuestions || [];
+              const updated = currentHidden.includes(qId)
+                ? currentHidden.filter(id => id !== qId)
+                : [...currentHidden, qId];
+              return { ...item, hiddenQuestions: updated };
+            }
+            return item;
+          }));
+          return;
+        }
+
+        try {
+          const b = window.FB_BRIDGE;
+          const targetDoc = b.doc(db, 'artifacts', appId, 'public', 'data', 'responses', docId);
+          const responseToUpdate = allResponses.find(r => r.id === docId);
+          if (!responseToUpdate) return;
+
+          const currentHidden = responseToUpdate.hiddenQuestions || [];
+          const updatedHidden = currentHidden.includes(qId)
+            ? currentHidden.filter(id => id !== qId)
+            : [...currentHidden, qId];
+
+          await b.updateDoc(targetDoc, {
+            hiddenQuestions: updatedHidden
+          });
+        } catch (e) {
+          console.error("Error toggling visibility:", e);
+        }
+      };
+
+      const displayCards = useMemo(() => {
+        const qId = questions[selectedTeacherQ].id;
+        let list = allResponses.map(resp => ({
+          docId: resp.id || resp.studentId, 
+          answer: resp.responses?.[qId] || '',
+          hidden: (resp.hiddenQuestions || []).includes(qId),
+          timestamp: resp.timestamp
+        })).filter(card => card.answer.trim() !== '');
+
+        if (teacherSortOrder === 'random') {
+          return [...list].sort(() => 0.5 - Math.random());
+        } else {
+          return [...list].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+        }
+      }, [allResponses, selectedTeacherQ, teacherSortOrder, randomSeed, questions]);
+
+      const handleDownloadCSV = () => {
+        let headers = ["제출시간", "학번", "이름"];
+        questions.forEach(q => {
+          headers.push(`${q.id}번. ${q.title}`);
+        });
+
+        const rows = [headers];
+
+        allResponses.forEach(resp => {
+          const row = [
+            resp.timestamp || '',
+            resp.studentId || '',
+            resp.studentName || ''
+          ];
+          questions.forEach(q => {
+            row.push(resp.responses?.[q.id] || '');
+          });
+          rows.push(row);
+        });
+
+        const csvContent = "\uFEFF" + rows.map(e => e.map(val => `"${String(val).replace(/"/g, '""')}"`).join(",")).join("\n");
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", "1학년3반_여름기록_회고_응답지.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      };
+
+      return (
+        <div className="min-h-screen flex flex-col justify-between relative bg-gradient-to-b from-sky-100 via-sky-50 to-emerald-50 pb-8 selection:bg-cyan-200">
+          
+          {/* Background visuals */}
+          <div className="absolute top-4 left-4 md:left-12 opacity-40 pointer-events-none animated-cloud">
+            <svg className="w-24 h-12 text-white fill-current" viewBox="0 0 100 50">
+              <path d="M20 40a20 20 0 0 1 18.2-13.3 15 15 0 0 1 27.6-5.4A18 18 0 0 1 80 40h-60z" />
+            </svg>
+          </div>
+          <div className="absolute top-10 right-4 md:right-16 opacity-30 pointer-events-none animated-cloud" style={{ animationDelay: '3s' }}>
+            <svg className="w-32 h-16 text-white fill-current" viewBox="0 0 100 50">
+              <path d="M20 40a20 20 0 0 1 18.2-13.3 15 15 0 0 1 27.6-5.4A18 18 0 0 1 80 40h-60z" />
+            </svg>
+          </div>
+          <div className="absolute top-40 right-1/4 opacity-20 pointer-events-none animated-sun">
+            <svg className="w-16 h-16 text-amber-400 fill-current" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="30" />
+              {[...Array(8)].map((_, i) => (
+                <line key={i} x1="50" y1="10" x2="50" y2="2" stroke="#fbbf24" strokeWidth="6" transform={`rotate(${i * 45} 50 50)`} strokeLinecap="round" />
+              ))}
+            </svg>
+          </div>
+          
+          <div className="fixed bottom-6 left-2 pointer-events-none opacity-20 animated-leaf">
+            <span className="text-6xl">🌿</span>
+          </div>
+          <div className="fixed bottom-12 right-2 pointer-events-none opacity-20 animated-leaf" style={{ animationDelay: '2s' }}>
+            <span className="text-6xl">🌱</span>
+          </div>
+
+          {/* Header */}
+          <header className="bg-white/75 backdrop-blur-md border-b-4 border-sky-200 px-6 py-4 sticky top-0 z-40 shadow-sm flex justify-between items-center transition duration-300">
+            <button 
+              onClick={() => setShowBackConfirm(true)}
+              className="flex items-center gap-2 hover:scale-105 transform transition duration-200 text-left focus:outline-none"
+            >
+              <span className="text-3xl md:text-4xl filter drop-shadow">🌤️</span>
+              <div>
+                <h1 className="text-2xl md:text-3xl font-extrabold text-sky-600 font-handwriting leading-tight">1학년 3반, 우리의 여름 기록</h1>
+                <p className="text-xs md:text-sm text-sky-500 font-body tracking-wider">우리들의 푸르고 눈부셨던 1학기</p>
+              </div>
+            </button>
+            
+            <div className="flex gap-2 items-center">
+              {currentStep === 'survey' && (
+                <div className="bg-sky-500 text-white font-bold px-4 py-2 rounded-full text-base md:text-lg border-2 border-sky-600 shadow font-handwriting">
+                  진행률 {currentQIndex + 1} / {questions.length}
+                </div>
+              )}
+              {currentStep === 'teacher' && (
+                <span className="bg-emerald-500 text-white font-bold px-4 py-2 rounded-full text-base md:text-lg border-2 border-emerald-600 shadow font-handwriting">
+                  교사 전용 뷰어 🧑‍🏫
+                </span>
+              )}
+            </div>
+          </header>
+
+          {/* Main content */}
+          <main className="flex-grow flex items-center justify-center p-4 max-w-4xl mx-full w-full mx-auto relative z-10">
+            
+            {/* INTRO SCREEN */}
+            {currentStep === 'intro' && (
+              <div className="bg-white/95 border-4 border-sky-300 rounded-3xl p-6 md:p-10 shadow-2xl w-full text-center relative overflow-hidden transition-all duration-300 transform hover:-translate-y-1">
+                <div className="absolute top-0 left-0 w-full h-3 bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400"></div>
+                
+                <h2 className="text-3xl md:text-5xl font-extrabold text-sky-600 font-handwriting mt-4 mb-2">
+                  "시원하고 푸른 1학년 3반의 여름 이야기" 🌊
+                </h2>
+                <p className="text-lg md:text-2xl text-slate-600 font-handwriting mb-8 leading-relaxed max-w-2xl mx-auto">
+                  우리가 함께 만든 웃음, 눈물, 그리고 성장의 1학기를 푸르른 기록으로 남겨 보아요.<br/>
+                  학급 전체가 공유하여 소중한 추억의 페이지를 함께 열어볼 예정입니다!
+                </p>
+
+                <div className="flex justify-center mb-8 gap-4">
+                  <div className="w-24 h-24 bg-sky-100 rounded-full border-2 border-sky-300 flex items-center justify-center text-4xl animate-bounce">💌</div>
+                  <div className="w-24 h-24 bg-emerald-100 rounded-full border-2 border-emerald-300 flex items-center justify-center text-4xl animate-bounce" style={{ animationDelay: '0.2s' }}>🏖️</div>
+                  <div className="w-24 h-24 bg-amber-100 rounded-full border-2 border-amber-300 flex items-center justify-center text-4xl animate-bounce" style={{ animationDelay: '0.4s' }}>✏️</div>
+                </div>
+
+                <div className="max-w-md mx-auto bg-sky-50/70 p-6 md:p-8 rounded-2xl border-2 border-sky-200 mb-8">
+                  <h3 className="text-xl md:text-2xl font-bold text-sky-800 font-handwriting mb-4">
+                    기본 정보 입력하기 📝
+                  </h3>
+                  
+                  <div className="mb-4 text-left">
+                    <label className="block text-lg md:text-xl font-bold text-slate-700 font-handwriting mb-1">학번 (예: 1300)</label>
+                    <input 
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      placeholder="학번 4자리를 입력해 주세요"
+                      value={studentId}
+                      onChange={(e) => {
+                        const val = e.target.value.replace(/[^0-9]/g, '');
+                        setStudentId(val);
+                      }}
+                      className="w-full text-lg md:text-xl px-4 py-3 border-2 border-sky-300 rounded-xl focus:outline-none focus:ring-4 focus:ring-sky-200 focus:border-sky-500 font-body transition"
+                    />
+                  </div>
+
+                  <div className="text-left">
+                    <label className="block text-lg md:text-xl font-bold text-slate-700 font-handwriting mb-1">이름</label>
+                    <input 
+                      type="text"
+                      placeholder="이름을 입력해 주세요"
+                      value={studentName}
+                      onChange={(e) => setStudentName(e.target.value)}
+                      className="w-full text-lg md:text-xl px-4 py-3 border-2 border-sky-300 rounded-xl focus:outline-none focus:ring-4 focus:ring-sky-200 focus:border-sky-500 font-body transition"
+                    />
+                  </div>
+                </div>
+
+                {message && (
+                  <div className="bg-amber-100 border-2 border-amber-300 text-amber-800 px-4 py-2 rounded-xl mb-4 font-body text-base font-bold">
+                    {message}
+                  </div>
+                )}
+
+                <button 
+                  onClick={() => {
+                    if (!studentId.trim() || !studentName.trim()) {
+                      setMessage("학번과 이름을 반드시 입력해주셔야 기록이 시작됩니다! 💙");
+                      return;
+                    }
+                    setMessage('');
+                    setCurrentStep('survey');
+                  }}
+                  className="w-full md:w-auto bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-600 hover:to-sky-700 text-white font-bold text-xl md:text-3xl px-12 py-4 rounded-2xl border-b-4 border-sky-700 shadow-lg transform active:translate-y-1 transition duration-150 font-handwriting"
+                >
+                  기록 시작하기! 🐳
+                </button>
+              </div>
+            )}
+
+            {/* SURVEY SLIDE SCREEN */}
+            {currentStep === 'survey' && (
+              <div className="bg-white/95 border-4 border-sky-300 rounded-3xl p-6 md:p-10 shadow-2xl w-full relative transition-all duration-300">
+                
+                <div className="w-full bg-slate-100 rounded-full h-3 mb-6 relative overflow-hidden">
+                  <div 
+                    className="bg-gradient-to-r from-sky-400 to-emerald-400 h-3 rounded-full transition-all duration-300"
+                    style={{ width: `${((currentQIndex + 1) / questions.length) * 100}%` }}
+                  ></div>
+                </div>
+
+                <div className="flex flex-col md:flex-row items-center gap-6 md:gap-8 mb-6">
+                  <div className="flex-shrink-0">
+                    <CharacterIllustrator 
+                      index={currentQIndex} 
+                      emoji={questions[currentQIndex].emoji} 
+                    />
+                  </div>
+
+                  <div className="flex-grow w-full text-center md:text-left">
+                    <span className="inline-block bg-sky-100 text-sky-800 font-extrabold px-3 py-1 rounded-full text-base md:text-lg mb-2 font-handwriting border border-sky-200">
+                      질문 {questions[currentQIndex].id} / {questions.length}
+                    </span>
+                    <h2 className="text-2xl md:text-4xl font-extrabold text-slate-800 font-handwriting leading-snug">
+                      {questions[currentQIndex].title}
+                    </h2>
+                    <p className="text-base md:text-lg text-slate-500 mt-2 font-body font-bold leading-relaxed">
+                      {questions[currentQIndex].desc}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="bg-emerald-50/80 border-2 border-emerald-200 rounded-2xl p-4 mb-6 shadow-sm">
+                  <h4 className="text-sm md:text-base font-bold text-emerald-800 font-body mb-2 flex items-center gap-1">
+                    <span>💡 친구들의 작성을 돕는 힌트/예시:</span>
+                  </h4>
+                  <ul className="list-disc pl-5 text-sm md:text-base text-emerald-700 font-body space-y-1 font-bold">
+                    {questions[currentQIndex].examples.map((ex, idx) => (
+                      <li key={idx} className="italic">{ex}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mb-6">
+                  <label className="block text-lg md:text-xl font-bold text-slate-700 font-handwriting mb-2">
+                    나만의 따뜻한 여름 답변을 입력해 주세요 📝
+                  </label>
+                  <textarea
+                    rows="4"
+                    placeholder="여기에 자유롭고 재미있는 답변을 남겨 주세요! (솔직하고 아름다운 언어로 부탁해요)"
+                    value={responses[questions[currentQIndex].id] || ''}
+                    onChange={(e) => handleAnswerChange(e.target.value)}
+                    className="w-full text-lg md:text-xl p-4 border-2 border-sky-300 rounded-2xl focus:outline-none focus:ring-4 focus:ring-sky-200 focus:border-sky-500 font-body transition shadow-inner placeholder:text-slate-400"
+                  ></textarea>
+                </div>
+
+                {message && (
+                  <div className="bg-amber-100 border-2 border-amber-300 text-amber-800 px-4 py-3 rounded-xl mb-4 font-body text-base font-bold flex items-center justify-center gap-2">
+                    <span>⚠️</span> {message}
+                  </div>
+                )}
+
+                <div className="flex flex-col sm:flex-row justify-between items-center gap-3">
+                  <button
+                    onClick={goPrev}
+                    disabled={currentQIndex === 0}
+                    className={`w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-lg md:text-xl font-handwriting transition transform active:translate-y-0.5 shadow ${
+                      currentQIndex === 0 
+                        ? 'bg-slate-200 text-slate-400 cursor-not-allowed border-none' 
+                        : 'bg-white text-sky-600 border-2 border-sky-300 hover:bg-sky-50'
+                    }`}
+                  >
+                    ⬅️ 이전 질문으로
+                  </button>
+
+                  <div className="flex gap-3 w-full sm:w-auto">
+                    {currentQIndex < questions.length - 1 ? (
+                      <button
+                        onClick={goNext}
+                        className="w-full sm:w-auto bg-sky-500 hover:bg-sky-600 text-white font-bold text-lg md:text-xl px-8 py-3 rounded-xl border-b-4 border-sky-700 shadow transform active:translate-y-0.5 transition font-handwriting"
+                      >
+                        다음 질문으로 ➡️
+                      </button>
+                    ) : (
+                      <button
+                        onClick={handleFinalSubmit}
+                        disabled={isSubmitting}
+                        className={`w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-lg md:text-2xl px-10 py-4 rounded-xl border-b-4 border-emerald-700 shadow-lg transform active:translate-y-0.5 transition font-handwriting flex items-center justify-center gap-2 ${
+                          isSubmitting ? 'opacity-70 cursor-wait' : ''
+                        }`}
+                      >
+                        {isSubmitting ? "기록 저장 중..." : "소중한 여름 기록 제출하기 💙"}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+              </div>
+            )}
+
+            {/* COMPLETION SCREEN */}
+            {currentStep === 'complete' && (
+              <div className="bg-white/95 border-4 border-sky-300 rounded-3xl p-6 md:p-10 shadow-2xl w-full text-center relative overflow-hidden transition duration-300">
+                <div className="absolute top-0 left-0 w-full h-3 bg-gradient-to-r from-emerald-400 to-sky-400"></div>
+                
+                <div className="text-8xl md:text-9xl mb-6 animate-bounce">🌊💙⛱️</div>
+                
+                <h2 className="text-3xl md:text-5xl font-extrabold text-sky-600 font-handwriting mb-4">
+                  소중한 1학기 기록이 저장되었습니다 💙
+                </h2>
+                
+                <p className="text-lg md:text-2xl text-slate-600 font-handwriting mb-8 leading-relaxed max-w-xl mx-auto">
+                  고마워요, {studentName} 친구!<br/>
+                  제출된 답변들은 담임선생님이 안전하게 정리하여, 나중에 학급 전체 자치 시간에 아름답게 함께 읽을 예정입니다!
+                </p>
+
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <button
+                    onClick={() => {
+                      setCurrentQIndex(0);
+                      setCurrentStep('survey');
+                    }}
+                    className="bg-white hover:bg-sky-50 text-sky-600 border-2 border-sky-300 font-bold text-lg md:text-xl px-6 py-3 rounded-xl transition font-handwriting shadow"
+                  >
+                    수정할래요 ✏️
+                  </button>
+                  <button
+                    onClick={() => {
+                      setStudentId('');
+                      setStudentName('');
+                      setResponses({});
+                      setCurrentQIndex(0);
+                      setCurrentStep('intro');
+                    }}
+                    className="bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-600 hover:to-sky-700 text-white font-bold text-lg md:text-xl px-8 py-3 rounded-xl border-b-4 border-sky-700 shadow transition font-handwriting"
+                  >
+                    처음 화면으로 🌤️
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* TEACHER DASHBOARD VIEW */}
+            {currentStep === 'teacher' && (
+              <div className="bg-white/95 border-4 border-emerald-300 rounded-3xl p-6 md:p-8 shadow-2xl w-full relative transition duration-300">
+                <div className="absolute top-0 left-0 w-full h-3 bg-gradient-to-r from-emerald-500 to-teal-400"></div>
+                
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 pb-4 border-b-2 border-slate-100">
+                  <div>
+                    <h2 className="text-3xl md:text-4xl font-extrabold text-emerald-600 font-handwriting flex items-center gap-2">
+                      <span>🧑‍🏫 1학년 3반 담임선생님 보드</span>
+                    </h2>
+                    <p className="text-sm md:text-base text-slate-500 font-body font-bold mt-1">
+                      * 학생들의 소중한 실명 정보 보호를 위해 학번과 이름은 화면에서 철저히 숨김 처리되어 익명으로 보입니다.
+                    </p>
+                  </div>
+                  
+                  <div className="flex flex-wrap gap-2 w-full md:w-auto">
+                    <button
+                      onClick={handleDownloadCSV}
+                      className="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-sm md:text-base px-4 py-2 rounded-xl border-2 border-emerald-300 transition font-body flex items-center gap-1 shadow-sm"
+                    >
+                      📊 Excel (CSV) 파일 다운로드
+                    </button>
+                    <button
+                      onClick={() => setCurrentStep('intro')}
+                      className="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm md:text-base px-4 py-2 rounded-xl border-2 border-slate-300 transition font-body shadow-sm"
+                    >
+                      나가기
+                    </button>
+                  </div>
+                </div>
+
+                <div className="bg-emerald-50 p-4 rounded-2xl border-2 border-emerald-200 mb-6 flex flex-col md:flex-row gap-4 items-center">
+                  <div className="w-full md:w-auto flex-grow">
+                    <label className="block text-base md:text-lg font-bold text-emerald-800 font-handwriting mb-1">
+                      보고 싶은 질문 선택:
+                    </label>
+                    <select
+                      value={selectedTeacherQ}
+                      onChange={(e) => setSelectedTeacherQ(Number(e.target.value))}
+                      className="w-full text-base md:text-lg p-3 border-2 border-emerald-300 rounded-xl focus:outline-none focus:ring-4 focus:ring-emerald-200 font-body transition bg-white font-semibold"
+                    >
+                      {questions.map((q, idx) => (
+                        <option key={q.id} value={idx}>
+                          {q.id}번. {q.title}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="w-full md:w-auto flex flex-col justify-end">
+                    <span className="block text-base md:text-lg font-bold text-emerald-800 font-handwriting mb-1">
+                      카드 정렬/섞기 순서:
+                    </span>
+                    <div className="flex gap-2 items-stretch w-full sm:w-auto">
+                      <button
+                        onClick={() => setTeacherSortOrder('submit')}
+                        className={`flex-1 sm:flex-none px-5 py-2 rounded-xl font-bold font-body transition border-2 text-sm md:text-base flex flex-col justify-center items-center text-center leading-tight min-w-[110px] md:min-w-[120px] ${
+                          teacherSortOrder === 'submit'
+                            ? 'bg-emerald-500 text-white border-emerald-600 shadow'
+                            : 'bg-white text-emerald-700 border-emerald-300 hover:bg-emerald-100'
+                        }`}
+                      >
+                        <span className="block whitespace-nowrap">제출한</span>
+                        <span className="block whitespace-nowrap">순서대로</span>
+                      </button>
+                      <button
+                        onClick={() => {
+                          setTeacherSortOrder('random');
+                          setRandomSeed(Math.random());
+                        }}
+                        className={`flex-1 sm:flex-none px-5 py-2 rounded-xl font-bold font-body transition border-2 text-sm md:text-base flex flex-col justify-center items-center text-center leading-tight min-w-[110px] md:min-w-[120px] ${
+                          teacherSortOrder === 'random'
+                            ? 'bg-emerald-500 text-white border-emerald-600 shadow'
+                            : 'bg-white text-emerald-700 border-emerald-300 hover:bg-emerald-100'
+                        }`}
+                      >
+                        <span className="block whitespace-nowrap">🎲 랜덤</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-sky-50 border-2 border-sky-200 rounded-2xl p-6 mb-6 text-center shadow-inner">
+                  <span className="text-4xl md:text-5xl mb-2 block">{questions[selectedTeacherQ].emoji}</span>
+                  <h3 className="text-2xl md:text-4xl font-extrabold text-slate-800 font-handwriting">
+                    {questions[selectedTeacherQ].id}번. {questions[selectedTeacherQ].title}
+                  </h3>
+                  <p className="text-slate-500 font-body font-bold mt-1 text-sm md:text-base">
+                    이 질문에 대해 {displayCards.length}명의 친구가 따스한 의견을 보냈습니다.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {displayCards.length === 0 ? (
+                    <div className="col-span-2 py-16 text-center text-slate-400 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 font-handwriting text-xl md:text-2xl">
+                      아직 제출된 친구들의 응답이 없거나 모두 가려져 있어요! 💨
+                    </div>
+                  ) : (
+                    displayCards.map((card, idx) => {
+                      if (card.hidden) {
+                        return (
+                          <div 
+                            key={card.docId + '-' + idx} 
+                            className="p-5 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/80 flex items-center justify-between shadow-sm"
+                          >
+                            <div className="flex items-center gap-2">
+                              <span className="text-xl">🙈</span>
+                              <span className="font-body font-bold text-slate-400 text-sm md:text-base">
+                                가려진 답변 (내용 보호됨)
+                              </span>
+                            </div>
+                            <button
+                              onClick={() => toggleHideResponse(card.docId, questions[selectedTeacherQ].id)}
+                              className="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-xs md:text-sm px-3 py-1.5 rounded-lg font-body transition shadow-sm"
+                            >
+                              👁️ 다시 보이기
+                            </button>
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <div 
+                          key={card.docId + '-' + idx} 
+                          className="p-6 rounded-2xl border-2 bg-white border-sky-100 hover:border-sky-300 transition duration-200 relative overflow-hidden shadow-md flex flex-col justify-between"
+                        >
+                          <p className="text-xl md:text-3xl font-extrabold font-handwriting leading-relaxed text-slate-800">
+                            {card.answer}
+                          </p>
+
+                          <div className="mt-4 pt-3 border-t border-dashed border-slate-100 flex justify-between items-center text-xs md:text-sm">
+                            <span className="font-body font-semibold text-slate-400">
+                              익명의 친구의 소중한 기록 🫧
+                            </span>
+                            
+                            <button
+                              onClick={() => toggleHideResponse(card.docId, questions[selectedTeacherQ].id)}
+                              className="bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 px-3 py-1.5 rounded-lg font-bold font-body transition text-xs md:text-sm flex items-center gap-1"
+                            >
+                              🚫 가리기
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+              </div>
+            )}
+
+          </main>
+
+          {}
+          {showBackConfirm && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+              <div className="bg-white rounded-3xl border-4 border-sky-300 p-6 md:p-8 max-w-md w-full shadow-2xl text-center relative overflow-hidden">
+                <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-sky-400 to-cyan-300"></div>
+                <div className="text-5xl mb-3">🌤️🌊</div>
+                <h3 className="text-2xl md:text-3xl font-bold text-sky-700 font-handwriting mb-2">메인 화면으로 이동할까요?</h3>
+                <p className="text-slate-600 font-body font-medium mb-6 leading-relaxed">
+                  메인 페이지로 이동하더라도 지금까지 정성껏 입력하신 학생 정보와 질문지 답변 내용은 그대로 안전하게 보호되고 있습니다 😊
+                </p>
+                <div className="flex gap-3 justify-center">
+                  <button 
+                    onClick={() => setShowBackConfirm(false)}
+                    className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl font-body transition"
+                  >
+                    머무르기
+                  </button>
+                  <button 
+                    onClick={() => {
+                      setShowBackConfirm(false);
+                      setCurrentStep('intro');
+                    }}
+                    className="px-6 py-2.5 bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-600 hover:to-sky-700 text-white font-bold rounded-xl border-b-4 border-sky-700 font-body transition shadow-md"
+                  >
+                    이동하기 🐳
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Footer containing Teacher entry gate */}
+          <footer className="border-t border-sky-100/30 pt-4 px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-center">
+            
+            <p className="text-slate-400 text-xs md:text-sm font-body font-semibold">
+              © 2026 1학년 3반 담임교사 & 학생 일동. 우리의 여름 기록. All Rights Reserved. 💙
+            </p>
+
+            {currentStep !== 'teacher' && (
+              <div className="flex items-center gap-2 bg-white/70 backdrop-blur-sm p-2 rounded-2xl border border-sky-200 shadow-sm">
+                <span className="text-sm font-bold text-slate-600 font-body">🧑‍🏫 담임교사 비밀번호:</span>
+                <input
+                  type="password"
+                  placeholder="••••"
+                  value={teacherPassword}
+                  onChange={(e) => setTeacherPassword(e.target.value)}
+                  className="w-16 px-2 py-1 text-sm text-center border-2 border-sky-200 rounded-lg focus:outline-none focus:border-sky-400 font-body"
+                />
+                <button
+                  onClick={handleTeacherUnlock}
+                  className="bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs md:text-sm px-3 py-1.5 rounded-lg font-body transition shadow-sm"
+                >
+                  교사용 보기
+                </button>
+              </div>
+            )}
+            
+            {passwordError && (
+              <div className="fixed top-20 right-4 z-50 bg-rose-50 border-2 border-rose-300 text-rose-800 font-bold px-4 py-3 rounded-xl shadow-xl font-handwriting text-lg md:text-xl animate-bounce">
+                {passwordError}
+              </div>
+            )}
+          </footer>
+
+        </div>
+      );
+    }
+
+    // Render App
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
